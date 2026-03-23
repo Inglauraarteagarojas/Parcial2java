@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Java Dron — Meta Quest 3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#060a14;--card:#0d1520;--card2:#101a2a;--border:#1a2d4a;
+  --text:#dce8f8;--muted:#4e6a8a;
+  --green:#22c55e;--red:#ef4444;--blue:#38bdf8;--amber:#f59e0b;
+  --purple:#a78bfa;--cyan:#06b6d4;--orange:#fb923c;
+  --vbh:70px;--vfont:1.08rem;--vr:14px;
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+body{display:flex;flex-direction:column;}
+.hdr{background:#040810;border-bottom:1px solid var(--border);padding:.6rem 1.4rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-title{font-size:.92rem;font-weight:700;letter-spacing:.04em;color:var(--blue);}
+.hdr-title span{color:var(--orange);margin-left:6px;font-size:.78rem;}
+.hdr-r{display:flex;align-items:center;gap:9px;}
+.badge{background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.4);color:var(--orange);font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;letter-spacing:.05em;}
+#xr-btn{background:var(--orange);color:#fff;border:none;border-radius:9px;padding:7px 16px;font-size:.82rem;font-weight:800;cursor:pointer;display:none;}
+.layout{display:grid;grid-template-columns:1fr 300px;flex:1;overflow:hidden;}
+.ecol{overflow-y:auto;padding:1.1rem 1.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.prog-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:.35rem;}
+.prog-bg{background:var(--card2);border-radius:99px;height:5px;margin-bottom:1rem;}
+.prog-fill{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--blue));transition:width .4s;}
+.tag{display:inline-flex;align-items:center;font-size:.65rem;font-weight:800;padding:3px 11px;border-radius:99px;margin-bottom:.55rem;text-transform:uppercase;letter-spacing:.04em;}
+.tj{background:rgba(251,146,60,.15);color:#fdba74;}
+.th2{background:rgba(167,139,250,.15);color:#c4b5fd;}
+.tm{background:rgba(56,189,248,.15);color:#7dd3fc;}
+.tc{background:rgba(34,197,94,.15);color:#86efac;}
+.to{background:rgba(239,68,68,.15);color:#fca5a5;}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:var(--vr);padding:1rem 1.2rem;margin-bottom:.85rem;}
+.qnum{font-size:.7rem;color:var(--muted);margin-bottom:.2rem;}
+.qtxt{font-size:var(--vfont);font-weight:500;line-height:1.58;margin-bottom:.85rem;}
+pre{font-family:'Cascadia Code','Fira Code',monospace;font-size:.75rem;background:#02050d;border:1px solid var(--border);border-radius:9px;padding:.7rem .9rem;overflow-x:auto;line-height:1.6;margin-bottom:.85rem;color:#7dd3fc;white-space:pre;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.obtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:var(--vbh);padding:0 1.1rem;text-align:left;cursor:pointer;font-size:var(--vfont);color:var(--text);transition:border-color .15s,background .15s;width:100%;line-height:1.45;display:flex;align-items:center;gap:12px;}
+.ol{width:36px;height:36px;border-radius:50%;background:rgba(251,146,60,.12);border:2px solid rgba(251,146,60,.3);color:var(--orange);font-size:.95rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.obtn:hover:not(:disabled),.obtn.vr-focus,.obtn:focus{border-color:var(--orange);background:rgba(251,146,60,.08);outline:none;}
+.obtn.vr-focus .ol,.obtn:focus .ol{background:var(--orange);color:#fff;border-color:var(--orange);}
+.obtn.correct{background:rgba(34,197,94,.1);border-color:var(--green);}
+.obtn.correct .ol{background:var(--green);color:#fff;border-color:var(--green);}
+.obtn.wrong{background:rgba(239,68,68,.1);border-color:var(--red);}
+.obtn.wrong .ol{background:var(--red);color:#fff;border-color:var(--red);}
+.obtn:disabled{cursor:default;}
+.expl{display:none;margin-top:.65rem;padding:.7rem .9rem;background:rgba(34,197,94,.07);border-left:4px solid var(--green);border-radius:0 8px 8px 0;font-size:.85rem;color:#86efac;line-height:1.55;}
+.expl.show{display:block;}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;gap:10px;flex-wrap:wrap;}
+.nbtn{background:var(--card2);border:2px solid var(--border);border-radius:var(--vr);min-height:56px;padding:0 1.2rem;font-size:.95rem;cursor:pointer;color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px;transition:all .15s;}
+.nbtn:hover,.nbtn.vr-focus,.nbtn:focus{border-color:var(--orange);outline:none;background:rgba(251,146,60,.06);}
+.nbtn.pri{background:var(--orange);border-color:#ea580c;color:#fff;font-weight:800;}
+.nbtn.pri:hover,.nbtn.pri.vr-focus{background:#fdba74;color:#04080f;}
+.nbtn:disabled{opacity:.25;cursor:default;}
+.hints{display:flex;gap:7px;flex-wrap:wrap;margin-top:.8rem;}
+.hc{background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.2);border-radius:7px;padding:4px 9px;font-size:.67rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.hk{background:rgba(251,146,60,.2);color:var(--orange);border-radius:4px;padding:1px 6px;font-weight:800;font-size:.64rem;}
+.fnum{font-size:3rem;font-weight:700;text-align:center;background:linear-gradient(135deg,var(--orange),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.fsub{font-size:.85rem;color:var(--muted);text-align:center;margin:.35rem 0 .7rem;}
+.fbadge{display:inline-block;padding:.38rem 1.1rem;border-radius:99px;font-size:.82rem;font-weight:800;}
+.fa{background:rgba(34,197,94,.15);color:#86efac;border:1px solid var(--green);}
+.fb{background:rgba(56,189,248,.15);color:#7dd3fc;border:1px solid var(--blue);}
+.fc{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid var(--amber);}
+.fd{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid var(--red);}
+.ri{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:.6rem .95rem;margin-bottom:.4rem;font-size:.82rem;display:flex;gap:9px;align-items:flex-start;}
+.ric{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;margin-top:2px;}
+.rok{background:var(--green);color:#fff;}.rno{background:var(--red);color:#fff;}.rsk{background:var(--muted);color:#fff;}
+.rcol{background:#03050d;border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative;}
+.scene-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:280px;}
+.sky-bg{position:absolute;inset:0;pointer-events:none;}
+.scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(56,189,248,.02) 3px,rgba(56,189,248,.02) 4px);}
+.hud{position:absolute;inset:8px;border:1px solid rgba(251,146,60,.15);border-radius:10px;pointer-events:none;z-index:2;}
+.hud::before,.hud::after{content:'';position:absolute;width:16px;height:16px;border-color:var(--orange);border-style:solid;opacity:.45;}
+.hud::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+.hud::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+.hud-lb{position:absolute;bottom:10px;left:12px;font-size:.58rem;color:rgba(251,146,60,.5);letter-spacing:.1em;font-family:monospace;}
+.hud-sc{position:absolute;top:10px;right:12px;font-size:.62rem;color:rgba(251,146,60,.5);font-family:monospace;}
+.stage{perspective:520px;perspective-origin:50% 45%;}
+.drone-root{transform-style:preserve-3d;animation:rotD 8s linear infinite;position:relative;width:140px;height:80px;}
+@keyframes rotD{0%{transform:rotateY(0deg) rotateX(8deg)}100%{transform:rotateY(360deg) rotateX(8deg)}}
+.drone-inner{transform-style:preserve-3d;animation:bob 3s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.dp{position:absolute;transform-style:preserve-3d;transition:opacity .7s,transform .8s cubic-bezier(.34,1.56,.64,1);}
+.dp.hidden{opacity:0;transform:translateY(-22px) scale(.55);}
+.dp.visible{opacity:1;transform:none;}
+.drone-body{width:52px;height:20px;position:absolute;left:44px;top:30px;transform-style:preserve-3d;}
+.dbf{position:absolute;}
+.db-top{width:52px;height:20px;background:#1a2a3e;border-radius:4px;top:0;transform:rotateX(90deg) translateZ(10px);}
+.db-bot{width:52px;height:20px;background:#0e1824;border-radius:4px;bottom:0;transform:rotateX(-90deg) translateZ(10px);}
+.db-frt{width:52px;height:20px;background:#1e3352;transform:translateZ(10px);border-radius:3px;}
+.db-bk{width:52px;height:20px;background:#0e1a2e;transform:translateZ(-10px) rotateY(180deg);border-radius:3px;}
+.db-l{width:20px;height:20px;background:#162840;left:0;transform:rotateY(-90deg) translateZ(0);}
+.db-r{width:20px;height:20px;background:#162840;right:0;transform:rotateY(90deg) translateZ(0);}
+.cam-dome{width:14px;height:8px;background:radial-gradient(circle at 40% 30%,#2a9fd6,#0a3a5a);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;position:absolute;left:50%;bottom:-8px;transform:translateX(-50%) translateZ(11px);}
+.cam-lens{width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#88ccff,#002244);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
+.led-s{position:absolute;bottom:0;left:6px;right:6px;height:2px;background:var(--orange);border-radius:1px;transform:translateZ(11px);animation:ledP 1.8s ease-in-out infinite;}
+@keyframes ledP{0%,100%{opacity:.4}50%{opacity:1}}
+.batt{position:absolute;top:3px;right:6px;width:14px;height:6px;border:1px solid #2a5a7a;border-radius:1px;transform:translateZ(11px);}
+.batt-fill{height:100%;width:70%;background:var(--green);border-radius:1px;}
+.arm{position:absolute;transform-style:preserve-3d;}
+.arm-bar{position:absolute;background:linear-gradient(90deg,#1a3050,#0e2040,#1a3050);border-radius:3px;}
+.a-fl{left:-28px;top:28px;}.a-fl .arm-bar{width:44px;height:8px;transform:rotateZ(-30deg) rotateY(-5deg);}
+.a-fr{right:-28px;top:28px;}.a-fr .arm-bar{width:44px;height:8px;transform:rotateZ(30deg) rotateY(5deg);}
+.a-bl{left:-24px;top:36px;}.a-bl .arm-bar{width:40px;height:7px;transform:rotateZ(22deg) rotateY(-5deg);}
+.a-br{right:-24px;top:36px;}.a-br .arm-bar{width:40px;height:7px;transform:rotateZ(-22deg) rotateY(5deg);}
+.motor{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a4a6a,#0a1a2a);border:2px solid #1a3a5a;position:absolute;display:flex;align-items:center;justify-content:center;}
+.motor::after{content:'';width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#3a6a9a,#0a2a4a);border:1px solid #2a5a8a;}
+.prop-g{position:absolute;width:22px;height:22px;}
+.prop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+.pb{position:absolute;width:26px;height:5px;background:linear-gradient(90deg,rgba(150,200,255,.9),rgba(80,140,220,.6),rgba(150,200,255,.9));border-radius:3px;top:50%;left:50%;transform-origin:left center;transform:translateY(-50%);}
+.pb2{transform:translateY(-50%) rotateZ(90deg);}
+.pb3{transform:translateY(-50%) rotateZ(180deg);}
+.pb4{transform:translateY(-50%) rotateZ(270deg);}
+.scw{animation:sCW .22s linear infinite;}
+.sccw{animation:sCCW .22s linear infinite;}
+@keyframes sCW{from{transform:translate(-50%,-50%) rotateZ(0)}to{transform:translate(-50%,-50%) rotateZ(360deg)}}
+@keyframes sCCW{from{transform:translate(-50%,-50%) rotateZ(0)}to{transform:translate(-50%,-50%) rotateZ(-360deg)}}
+.gps-s{width:2px;height:10px;background:#1a3050;position:absolute;top:-10px;left:50%;transform:translateX(-50%) translateZ(11px);}
+.gps-m{width:10px;height:10px;background:#1a3a5a;border-radius:50%;position:absolute;top:-12px;left:50%;transform:translateX(-50%) translateZ(11px);}
+.d-shadow{width:120px;height:18px;background:rgba(251,146,60,.07);border-radius:50%;position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);filter:blur(6px);}
+.map-wrap{padding:.6rem .85rem;border-top:1px solid var(--border);background:#03050d;}
+.map-title{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;}
+.map-title span{color:var(--orange);font-family:monospace;}
+.matrix-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:.5rem;}
+.cell{width:100%;aspect-ratio:1;border-radius:3px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--muted);transition:all .3s;}
+.cell.drone{background:rgba(251,146,60,.3);border-color:var(--orange);color:var(--orange);font-size:.7rem;font-weight:800;}
+.cell.visited{background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.2);}
+.cell.obstacle{background:rgba(239,68,68,.2);border-color:var(--red);}
+.move-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:80px;margin:0 auto;}
+.mv{background:var(--card2);border:1px solid var(--border);border-radius:7px;height:28px;cursor:pointer;color:var(--text);font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.mv:hover,.mv.vr-focus{background:rgba(251,146,60,.15);border-color:var(--orange);}
+.mv.center{grid-column:2;background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.3);}
+.plist{padding:.5rem .85rem;border-top:1px solid var(--border);}
+.ptitle{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:.35rem;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.pchip{display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);font-size:.62rem;color:var(--muted);background:var(--card);transition:all .3s;}
+.pchip.on{color:#fdba74;border-color:var(--orange);background:rgba(251,146,60,.09);}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .3s;}
+.pchip.on .pdot{background:var(--orange);}
+.sstrip{display:flex;justify-content:space-between;padding:.42rem .85rem;border-top:1px solid var(--border);font-size:.76rem;}
+.sstrip span{color:var(--muted);}.sstrip strong{color:var(--text);}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:.78rem;font-weight:800;padding:.35rem 1.1rem;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:100;}
+.toast.show{opacity:1;}
+#vr-info,#start-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:200;align-items:center;justify-content:center;}
+#vr-info .panel,#start-screen .panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.2rem;max-width:560px;width:min(92vw,560px);}
+#vr-info h2,#start-screen h2{font-size:1.3rem;color:var(--orange);margin-bottom:.5rem;}
+#vr-info p,#start-screen p{font-size:.9rem;color:var(--muted);line-height:1.55;}
+.vic{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.vic-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;text-align:center;}
+.vic-card h3{font-size:.78rem;color:var(--orange);margin-bottom:.3rem;}
+.vic-card p{font-size:.72rem;color:var(--muted);line-height:1.5;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem;}
+.form-row{display:flex;flex-direction:column;gap:6px;}
+.form-row.full{grid-column:1/-1;}
+.form-row label{font-size:.82rem;color:#fdba74;}
+.inp{background:var(--card2);border:2px solid var(--border);border-radius:12px;color:var(--text);padding:.9rem 1rem;font-size:1rem;}
+.inp:focus{outline:none;border-color:var(--orange);}
+.msg{margin-top:.85rem;padding:.8rem 1rem;border-radius:12px;font-size:.85rem;line-height:1.45;display:none;}
+.msg.show{display:block;}
+.msg.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);color:#d1fae5;}
+.msg.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fecaca;}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem;}
+.meta{margin-top:.8rem;font-size:.78rem;color:var(--muted);}
+.small-btn{min-height:44px;padding:0 1rem;font-size:.85rem;}
+.locked{opacity:.45;pointer-events:none;filter:grayscale(.15);}
+@media(max-width:720px){.layout{grid-template-columns:1fr;grid-template-rows:1fr 300px;}.rcol{border-left:none;border-top:1px solid var(--border);}.form-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-title">Java — Clase Dron <span>JOptionPane · Herencia · Matrices · Condicionales · Función de valor</span></div>
+  <div class="hdr-r"><span class="badge">META QUEST 3</span><button id="xr-btn" onclick="enterVR()">Entrar en VR</button></div>
+</header>
+<div class="toast" id="toast"></div>
+
+<div id="start-screen" style="display:flex">
+  <div class="panel">
+    <h2>Registro del estudiante</h2>
+    <p>Ingresa nombre, apellido y código entero. El parcial solo permite un intento por estudiante y guarda respuestas y nota en Firebase.</p>
+    <div class="form-grid">
+      <div class="form-row"><label for="studentCode">Código de estudiante</label><input id="studentCode" class="inp" inputmode="numeric" placeholder="Ej. 202600123"/></div>
+      <div class="form-row"><label for="studentName">Nombre</label><input id="studentName" class="inp" placeholder="Nombre"/></div>
+      <div class="form-row full"><label for="studentLast">Apellido</label><input id="studentLast" class="inp" placeholder="Apellido"/></div>
+    </div>
+    <div class="top-actions">
+      <button class="nbtn pri" onclick="startExam()">Ingresar al parcial</button>
+      <button class="nbtn small-btn" onclick="downloadFirebaseCSV()">Descargar CSV</button>
+    </div>
+    <div class="meta">Base usada: Firebase Realtime Database · examen: <b>dron_java_quest3</b></div>
+    <div id="startMsg" class="msg"></div>
+  </div>
+</div>
+
+<div id="vr-info">
+  <div class="panel">
+    <h2>Modo VR — Dron Java</h2>
+    <p>Controla el examen y mueve el dron en la matriz con los mandos.</p>
+    <div class="vic">
+      <div class="vic-card"><h3>Joystick izq. ↕</h3><p>Navegar opciones</p></div>
+      <div class="vic-card"><h3>Trigger der.</h3><p>Seleccionar opción</p></div>
+      <div class="vic-card"><h3>Joystick der.</h3><p>Mover dron en matriz</p></div>
+      <div class="vic-card"><h3>A / B</h3><p>Siguiente / Anterior</p></div>
+    </div>
+    <button class="nbtn pri" style="margin-top:8px" onclick="document.getElementById('vr-info').style.display='none'">Continuar</button>
+  </div>
+</div>
+
+<div class="layout locked" id="examLayout">
+  <div class="ecol">
+    <div class="prog-row"><span id="plbl">Pregunta 1 de 15</span><span id="ppct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+    <div id="studentBadge" class="meta" style="margin-bottom:.8rem"></div>
+    <div id="qview"></div>
+    <div id="fview" style="display:none"></div>
+    <div class="hints">
+      <div class="hc"><span class="hk">↕ JoyL</span>opciones</div>
+      <div class="hc"><span class="hk">Trigger</span>seleccionar</div>
+      <div class="hc"><span class="hk">↕←→ JoyR</span>mover dron</div>
+      <div class="hc"><span class="hk">A/B</span>sig/ant</div>
+    </div>
+  </div>
+  <div class="rcol">
+    <div class="scene-wrap">
+      <div class="sky-bg" id="skybg"></div>
+      <div class="scanlines"></div>
+      <div class="hud"><div class="hud-lb">DRON-JAVA // POO</div><div class="hud-sc" id="hudsc">0/15</div></div>
+      <div class="stage"><div class="drone-root"><div class="drone-inner">
+        <div class="dp hidden" id="dp-body"><div class="drone-body"><div class="dbf db-top"></div><div class="dbf db-bot"></div><div class="dbf db-frt"><div class="led-s"></div><div class="batt"><div class="batt-fill"></div></div></div><div class="dbf db-bk"></div><div class="dbf db-l"></div><div class="dbf db-r"></div></div></div>
+        <div class="dp hidden" id="dp-cam"><div style="position:absolute;left:44px;top:30px;"><div class="cam-dome"><div class="cam-lens"></div></div></div></div>
+        <div class="dp hidden" id="dp-arms"><div class="arm a-fl"><div class="arm-bar"></div></div><div class="arm a-fr"><div class="arm-bar"></div></div><div class="arm a-bl"><div class="arm-bar"></div></div><div class="arm a-br"><div class="arm-bar"></div></div></div>
+        <div class="dp hidden" id="dp-motors"><div class="motor" style="position:absolute;left:6px;top:26px;"></div><div class="motor" style="position:absolute;right:6px;top:26px;"></div><div class="motor" style="position:absolute;left:18px;top:36px;"></div><div class="motor" style="position:absolute;right:18px;top:36px;"></div></div>
+        <div class="dp hidden" id="dp-props"><div class="prop-g" style="position:absolute;left:6px;top:16px;"><div class="prop scw"><div class="pb"></div><div class="pb pb2"></div><div class="pb pb3"></div><div class="pb pb4"></div></div></div><div class="prop-g" style="position:absolute;right:6px;top:16px;"><div class="prop sccw"><div class="pb"></div><div class="pb pb2"></div><div class="pb pb3"></div><div class="pb pb4"></div></div></div><div class="prop-g" style="position:absolute;left:19px;top:26px;"><div class="prop sccw"><div class="pb"></div><div class="pb pb2"></div><div class="pb pb3"></div><div class="pb pb4"></div></div></div><div class="prop-g" style="position:absolute;right:19px;top:26px;"><div class="prop scw"><div class="pb"></div><div class="pb pb2"></div><div class="pb pb3"></div><div class="pb pb4"></div></div></div></div>
+        <div class="dp hidden" id="dp-gear"><div style="position:absolute;left:18px;top:50px;"><div style="width:3px;height:14px;background:#0e2030;border-radius:2px;position:absolute;left:0;"></div><div style="width:3px;height:14px;background:#0e2030;border-radius:2px;position:absolute;left:50px;"></div><div style="width:56px;height:3px;background:#0a1825;border-radius:2px;position:absolute;top:14px;left:-3px;"></div></div></div>
+        <div class="dp hidden" id="dp-gps"><div class="gps-s"></div><div class="gps-m"></div></div>
+        <div class="dp hidden" id="dp-leds"><div style="position:absolute;left:4px;top:26px;width:8px;height:8px;border-radius:50%;background:#ff3333;box-shadow:0 0 8px #ff0000;animation:ledP 1s infinite;"></div><div style="position:absolute;right:4px;top:26px;width:8px;height:8px;border-radius:50%;background:#33ff88;box-shadow:0 0 8px #00ff44;animation:ledP 1s .5s infinite;"></div></div>
+        <div class="d-shadow"></div>
+      </div></div></div>
+    </div>
+    <div class="map-wrap">
+      <div class="map-title">Matriz <span id="pos-lbl">pos:[0,0]</span></div>
+      <div class="matrix-grid" id="matrix"></div>
+      <div class="move-btns">
+        <div></div><div class="mv" onclick="moveDrone(-1,0)">↑</div><div></div>
+        <div class="mv" onclick="moveDrone(0,-1)">←</div><div class="mv center">♦</div><div class="mv" onclick="moveDrone(0,1)">→</div>
+        <div></div><div class="mv" onclick="moveDrone(1,0)">↓</div><div></div>
+      </div>
+    </div>
+    <div class="plist"><div class="ptitle">Dron en construcción</div><div class="pgrid" id="pchips"></div></div>
+    <div class="sstrip"><span>Correctas:</span><strong id="scorenum">0 / 15</strong></div>
+  </div>
+</div>
+
+<script>
+const EXAM_ID="dron_java_quest3";
+const EXAM_LABEL="Java Dron";
+const FIREBASE_BASE="https://parcial-9f9b4-default-rtdb.europe-west1.firebasedatabase.app";
+let student=null,attemptLocked=false,examStarted=false,finalized=false;
+
+(function(){const s=document.getElementById('skybg');for(let i=0;i<50;i++){const d=document.createElement('div');const sz=Math.random()*2+.5;d.style.cssText='position:absolute;border-radius:50%;background:'+(Math.random()>.7?'#fb923c':'#fff')+';width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;opacity:'+(Math.random()*.35+.1);s.appendChild(d);}})();
+
+const ROWS=4,COLS=8; let dronePos=[0,0]; const obstacles=[[1,3],[2,5],[3,1],[0,6],[2,2]]; const visited=new Set();
+function initMatrix(){const g=document.getElementById('matrix');g.innerHTML='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const cell=document.createElement('div');cell.className='cell';cell.id='cell-'+r+'-'+c;const isObs=obstacles.some(o=>o[0]===r&&o[1]===c);if(isObs)cell.classList.add('obstacle');cell.textContent=isObs?'X':'';g.appendChild(cell);}renderDrone();}
+function renderDrone(){document.querySelectorAll('.cell').forEach(c=>{if(!c.classList.contains('obstacle'))c.classList.remove('drone');c.textContent=c.classList.contains('obstacle')?'X':'';});visited.forEach(k=>{const[r,c]=k.split(',').map(Number);const el=document.getElementById('cell-'+r+'-'+c);if(el&&!el.classList.contains('obstacle'))el.classList.add('visited');});const el=document.getElementById('cell-'+dronePos[0]+'-'+dronePos[1]);if(el){el.classList.add('drone');el.textContent='✈';}document.getElementById('pos-lbl').textContent='pos:['+dronePos[0]+','+dronePos[1]+']';}
+function moveDrone(dr,dc){if(!examStarted)return;const nr=dronePos[0]+dr,nc=dronePos[1]+dc;if(nr<0||nr>=ROWS||nc<0||nc>=COLS)return;const isObs=obstacles.some(o=>o[0]===nr&&o[1]===nc);if(isObs){showToast('¡Obstáculo! El dron no puede pasar');return;}visited.add(dronePos[0]+','+dronePos[1]);dronePos=[nr,nc];renderDrone();}
+
+const Qs=[
+  {tag:"JOptionPane",tc:"tj",text:"¿Cómo se muestra un diálogo de entrada para el ID del Dron en Java?",code:'import javax.swing.JOptionPane;\\nclass Dron {\\n String id;\\n public void pedirId() {\\n  // ¿cuál es correcto?\\n }\\n}',opts:['id = Scanner.nextLine();','id = JOptionPane.showInputDialog("Ingresa el ID del dron:");','id = JOptionPane.showMessageDialog("ID:");','System.out.println("ID: "); id = new String();'],ok:1,expl:'showInputDialog devuelve un String con el valor digitado.'},
+  {tag:"JOptionPane",tc:"tj",text:"¿Qué hace este código Java con el dron?",code:'String alt = JOptionPane.showInputDialog("Altitud (m):");\\ndron.setAltitud(Double.parseDouble(alt));',opts:['Muestra la altitud actual del dron','Pide la altitud y la convierte a double antes de asignarla','Genera error porque JOptionPane no puede usarse con double','Imprime la altitud en consola'],ok:1,expl:'Primero pide texto y luego lo convierte con Double.parseDouble.'},
+  {tag:"JOptionPane",tc:"tj",text:"¿Cómo se muestra el estado del Dron en un cuadro de mensaje?",code:'class Dron {\\n String id; double altitud; int bateria;\\n public String toString() { return "Dron: "+id; }\\n}',opts:['System.out.println(dron.toString());','JOptionPane.showInputDialog(dron.toString());','JOptionPane.showMessageDialog(null, dron.toString());','JOptionPane.print(dron.toString());'],ok:2,expl:'showMessageDialog presenta la información en un cuadro emergente.'},
+  {tag:"Herencia",tc:"th2",text:"¿Cómo hereda DronMilitar de la clase Dron en Java?",code:'class Dron { String id; double altitud; }\\n// ¿Cómo se declara DronMilitar?',opts:['class DronMilitar implements Dron { }','class DronMilitar extends Dron { String armamento; }','class DronMilitar : Dron { String armamento; }','class DronMilitar(Dron) { String armamento; }'],ok:1,expl:'La herencia en Java usa extends.'},
+  {tag:"Herencia",tc:"th2",text:"¿Cómo llama DronMilitar al constructor de su clase padre Dron?",code:'class Dron { Dron(String id) { this.id = id; } String id; }\\nclass DronMilitar extends Dron {\\n DronMilitar(String id, String arma) {\\n  /* ¿qué va aquí primero? */\\n }\\n}',opts:['Dron(id);','parent(id);','super(id);','this.Dron(id);'],ok:2,expl:'super(id) invoca el constructor de la clase padre.'},
+  {tag:"Herencia",tc:"th2",text:"¿Qué imprime este código con herencia de Dron?",code:'class Dron { String tipo = "Dron base"; void volar() { System.out.println("Volando: "+tipo); } }\\nclass DronCivil extends Dron { String tipo = "Civil"; }\\nDronCivil d = new DronCivil(); d.volar();',opts:['Volando: Civil','Volando: Dron base','Error de compilación','No imprime nada'],ok:1,expl:'volar() pertenece a la clase padre y usa su atributo tipo.'},
+  {tag:"Get/Set",tc:"to",text:"¿Cuál es el get/set correcto para la batería del dron?",code:'class Dron {\\n private int bateria;\\n // completar\\n}',opts:['public int getBateria(){ return bateria; } public void setBateria(int bateria){ this.bateria = bateria; }','int bateria(){return bateria;} void bateria(int x){bateria=x;}','public void getBateria(){ return bateria; } public int setBateria(int b){ bateria=b; }','getBateria => bateria; setBateria => bateria'],ok:0,expl:'Getter retorna el valor y setter actualiza el atributo usando this.'},
+  {tag:"Condicionales",tc:"tc",text:"¿Qué código verifica si el dron puede despegar?",code:'int bateria = 65; boolean gps = true;\\n// Debe despegar si batería >= 50 y GPS activo',opts:['if(bateria >= 50 && gps) { despegar(); }','if bateria >= 50 and gps: despegar();','if(bateria >= 50 || gps) despegar();','when(bateria>=50 && gps){despegar();}'],ok:0,expl:'Se requiere AND lógico: batería suficiente y GPS activo.'},
+  {tag:"Condicionales",tc:"tc",text:"¿Cuál operador ternario asigna el estado del dron según la batería?",code:'int bateria = 15;\\nString estado = ___;\\n// Si batería >= 20: "OK", sino: "CRITICO"',opts:['estado = bateria >= 20 ? "OK" : "CRITICO";','estado = if(bateria >= 20) "OK" else "CRITICO";','estado = bateria >= 20 then "OK" else "CRITICO";','estado = (bateria >= 20) -> "OK" : "CRITICO";'],ok:0,expl:'El ternario correcto es condición ? valorSiVerdadero : valorSiFalso.'},
+  {tag:"Matrices",tc:"tm",text:"¿Cómo se declara una matriz para 4 vuelos y 3 sensores del dron?",opts:['double vuelos[4][3];','double[][] vuelos = new double[4][3];','matrix vuelos = new matrix(4,3);','double[4,3] vuelos;'],ok:1,expl:'En Java las matrices bidimensionales se declaran con [].'},
+  {tag:"Matrices",tc:"tm",text:"¿Cómo se recorren todos los datos de la matriz del dron?",code:'double[][] datos = new double[4][3];\\nfor(int i=0; ___; i++) {\\n  for(int j=0; ___; j++) {\\n    System.out.println(datos[i][j]);\\n  }\\n}',opts:['i < datos.size(); j < datos[i].size()','i < datos.length; j < datos[i].length','i <= 4; j <= 3','i < 3; j < 4'],ok:1,expl:'La forma flexible es usar .length en ambas dimensiones.'},
+  {tag:"Constructores",tc:"th2",text:"¿Qué constructor es correcto para inicializar id, altitud y batería?",code:'class Dron {\\n String id; double altitud; int bateria;\\n // constructor\\n}',opts:['Dron(String id, double altitud, int bateria){ this.id=id; this.altitud=altitud; this.bateria=bateria; }','constructor Dron(id, altitud, bateria){}','public void Dron(String id){ }','Dron = (id,altitud,bateria) => {}'],ok:0,expl:'En Java el constructor lleva el mismo nombre de la clase y no tiene tipo de retorno.'},
+  {tag:"JOptionPane",tc:"tj",text:"¿Cómo verificas que el usuario presionó Sí en un confirm dialog?",code:'int resp = JOptionPane.showConfirmDialog(null,"¿Iniciar vuelo?","Confirmar",JOptionPane.YES_NO_OPTION);',opts:['if(resp == true)','if(resp == JOptionPane.YES_OPTION)','if(resp.equals("YES"))','if(resp == "SI")'],ok:1,expl:'YES_OPTION es el valor retornado al presionar Sí.'},
+  {tag:"Función de valor",tc:"to",text:"Si obj1 se mueve a la derecha y obj2 hereda el comportamiento contrario mediante una función de valor, ¿qué ocurre?",code:'class Objeto1 { int x; int moverDerecha(){ return x + 1; } }\\nclass Objeto2 extends Objeto1 { int moverContrario(){ return x - 1; } }',opts:['obj2 también se mueve a la derecha','obj2 se mueve dos casillas a la derecha','obj2 se mueve a la izquierda en contraposición','obj2 no hereda nada'],ok:2,expl:'La contraposición del movimiento a la derecha es restar una unidad en x.'},
+  {tag:"Condicionales",tc:"tc",text:"¿Qué condición indica aterrizaje de emergencia?",code:'boolean vientoFuerte = true; int bateria = 10;\\n// emergencia si hay viento fuerte O batería menor a 15',opts:['if(vientoFuerte || bateria < 15){ aterrizar(); }','if(vientoFuerte && bateria < 15){ aterrizar(); }','if(vientoFuerte = bateria < 15){ aterrizar(); }','if(vientoFuerte xor bateria < 15){ aterrizar(); }'],ok:0,expl:'La condición usa OR lógico porque basta con una de las dos causas.'}
+];
+const PARTS=[{id:'dp-body',label:'Cuerpo',qIdx:0},{id:'dp-cam',label:'Cámara',qIdx:2},{id:'dp-arms',label:'Brazos',qIdx:3},{id:'dp-motors',label:'Motores',qIdx:4},{id:'dp-props',label:'Hélices',qIdx:6},{id:'dp-gear',label:'Tren',qIdx:9},{id:'dp-gps',label:'GPS',qIdx:11},{id:'dp-leds',label:'LEDs',qIdx:14}];
+const N=Qs.length; let cur=0,answers=new Array(N).fill(null),focusIdx=0;
+const pg=document.getElementById('pchips'); PARTS.forEach(p=>{const d=document.createElement('div');d.className='pchip';d.id='chip-'+p.id;d.innerHTML='<div class="pdot"></div><span>'+p.label+'</span>';pg.appendChild(d);});
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function showStartMsg(msg,type='ok'){const el=document.getElementById('startMsg');el.className='msg show '+type;el.textContent=msg;}
+function unlockPart(id,label){const el=document.getElementById(id);if(el){el.classList.remove('hidden');el.classList.add('visible');}const chip=document.getElementById('chip-'+id);if(chip)chip.classList.add('on');showToast('⬡ '+label+' instalada');}
+function updateScore(){const c=answers.filter((a,i)=>a!==null&&a===Qs[i].ok).length;document.getElementById('scorenum').textContent=c+' / '+N;document.getElementById('hudsc').textContent=c+'/'+N;return c;}
+function calculateGrade(correct){return Math.round(((correct/N)*5)*100)/100;}
+function answerLetter(idx){return idx===null||idx===undefined?'':String.fromCharCode(65+idx);}
+function safeKey(code){return String(code).replace(/[^\d]/g,'');}
+function currentTimestamp(){return new Date().toISOString();}
+async function firebaseGet(path){const r=await fetch(FIREBASE_BASE+path+'.json'); if(!r.ok) throw new Error('No fue posible consultar Firebase'); return await r.json();}
+async function firebasePut(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); if(!r.ok) throw new Error('No fue posible escribir en Firebase'); return await r.json();}
+async function firebasePatch(path,data){const r=await fetch(FIREBASE_BASE+path+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); if(!r.ok) throw new Error('No fue posible actualizar Firebase'); return await r.json();}
+function buildAttemptPayload(status='started'){const correct=updateScore();return{examId:EXAM_ID,examLabel:EXAM_LABEL,studentCode:student.code,studentName:student.name,studentLastName:student.lastName,studentFullName:student.fullName,status,startedAt:student.startedAt,updatedAt:currentTimestamp(),completedAt:status==='completed'?currentTimestamp():null,totalQuestions:N,correctAnswers:correct,incorrectAnswers:N-correct,gradeOver5:calculateGrade(correct),responses:Qs.map((q,i)=>({questionNumber:i+1,topic:q.tag,question:q.text,selectedIndex:answers[i],selectedLetter:answerLetter(answers[i]),selectedOption:answers[i]!==null?q.opts[answers[i]]:'',correctIndex:q.ok,correctLetter:answerLetter(q.ok),correctOption:q.opts[q.ok],isCorrect:answers[i]===q.ok}))};}
+function setStudentBadge(){document.getElementById('studentBadge').textContent=student?`Estudiante: ${student.fullName} · Código: ${student.code}`:'';}
+
+function render(){if(!examStarted)return;const pct=Math.round((cur/N)*100);document.getElementById('pbar').style.width=pct+'%';document.getElementById('ppct').textContent=pct+'%';document.getElementById('plbl').textContent='Pregunta '+(cur+1)+' de '+N;const q=Qs[cur],ans=answers[cur];const code=q.code?'<pre>'+esc(q.code)+'</pre>':'';const L=['A','B','C','D'];const opts=q.opts.map((o,i)=>{let c='obtn';if(ans!==null){if(i===q.ok)c+=' correct';else if(i===ans)c+=' wrong';}return '<button class="'+c+'" id="opt'+i+'" onclick="pick('+i+')" '+(ans!==null||finalized?'disabled':'')+' tabindex="0"><span class="ol">'+L[i]+'</span>'+o+'</button>';}).join('');document.getElementById('qview').innerHTML='<div class="qcard"><div class="qnum">Pregunta '+(cur+1)+'</div><span class="tag '+q.tc+'">'+q.tag+'</span><div class="qtxt">'+q.text+'</div>'+code+'<div class="opts">'+opts+'</div><div class="expl'+(ans!==null?' show':'')+'">'+(ans!==null?q.expl:'')+'</div></div><div class="nav"><button class="nbtn" onclick="go('+(cur-1)+')" '+(cur===0?'disabled':'')+'>← Anterior</button><span style="font-size:.7rem;color:var(--muted)">'+(cur+1)+'/'+N+'</span>'+(cur<N-1?'<button class="nbtn pri" onclick="go('+(cur+1)+')">Siguiente →</button>':'<button class="nbtn pri" onclick="showFinal()">Resultado →</button>')+'</div>';focusIdx=0;setTimeout(()=>applyFocus(),50);}
+async function pick(i){if(!examStarted||finalized||answers[cur]!==null)return;answers[cur]=i;render();updateScore();if(i===Qs[cur].ok){const p=PARTS.find(p=>p.qIdx===cur);if(p)unlockPart(p.id,p.label);moveDrone(0,1);}try{await firebasePatch('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('in_progress'));}catch(e){console.error(e);}}
+function go(n){if(!examStarted)return;if(n>=0&&n<N){cur=n;focusIdx=0;render();}}
+async function showFinal(){finalized=true;const c=updateScore(),pct=Math.round((c/N)*100),grade=calculateGrade(c);let bc='fd',bt='Sigue estudiando';if(pct>=90){bc='fa';bt='¡Piloto Java expert!';}else if(pct>=75){bc='fb';bt='Buen código';}else if(pct>=60){bc='fc';bt='En progreso';}if(c===N)PARTS.forEach(p=>unlockPart(p.id,p.label));const rev=Qs.map((q,i)=>{const a=answers[i];let ic,cl,st;if(a===null){ic='–';cl='rsk';st='Sin responder';}else if(a===q.ok){ic='✓';cl='rok';st='Correcto';}else{ic='✗';cl='rno';st='Correcta: "'+q.opts[q.ok]+'"';}return '<div class="ri"><div class="ric '+cl+'">'+ic+'</div><div><b>P'+(i+1)+'.</b> '+q.text.substring(0,64)+'...<br><span style="color:var(--muted);font-size:.75rem">'+st+'</span></div></div>';}).join('');document.getElementById('pbar').style.width='100%';document.getElementById('ppct').textContent='100%';document.getElementById('plbl').textContent='Misión completada';document.getElementById('qview').style.display='none';document.getElementById('fview').style.display='block';document.getElementById('fview').innerHTML='<div class="qcard"><div class="fnum">'+grade.toFixed(2)+'</div><div class="fsub">'+c+' correctas · '+(N-c)+' incorrectas · Nota sobre 5</div><div style="text-align:center"><span class="fbadge '+bc+'">'+bt+' · '+pct+'%</span></div><div style="margin-top:.85rem">'+rev+'</div><div style="margin-top:.85rem;display:flex;gap:10px;flex-wrap:wrap"><button class="nbtn pri" onclick="downloadOwnCSV()">Descargar mi CSV</button><button class="nbtn" onclick="downloadFirebaseCSV()">Descargar base CSV</button></div></div>';try{await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(student.code), buildAttemptPayload('completed'));showToast('Resultado guardado en Firebase');}catch(e){console.error(e);showToast('No se pudo guardar en Firebase');}}
+
+function applyFocus(){getFocusable().forEach(b=>b.classList.remove('vr-focus'));const b=getFocusable()[focusIdx];if(b){b.classList.add('vr-focus');b.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+function getFocusable(){return Array.from(document.querySelectorAll('#start-screen .inp, #start-screen .nbtn:not(:disabled), .obtn:not(:disabled), .nbtn:not(:disabled)')).filter(el=>getComputedStyle(el).display!=='none');}
+function moveFocus(d){const f=getFocusable();focusIdx=Math.max(0,Math.min(f.length-1,focusIdx+d));applyFocus();}
+
+async function startExam(){if(attemptLocked)return;const code=document.getElementById('studentCode').value.trim();const name=document.getElementById('studentName').value.trim();const lastName=document.getElementById('studentLast').value.trim();if(!/^\d+$/.test(code)){showStartMsg('El código debe ser numérico entero.', 'err');return;}if(!name||!lastName){showStartMsg('Debes ingresar nombre y apellido.', 'err');return;}try{const existing=await firebaseGet('/attempts/'+EXAM_ID+'/'+safeKey(code));if(existing){attemptLocked=true;showStartMsg('Este estudiante ya tiene un intento registrado. Nota registrada: '+(existing.gradeOver5??'N/A'),'err');return;}student={code,name,lastName,fullName:(name+' '+lastName).trim(),startedAt:currentTimestamp()};await firebasePut('/attempts/'+EXAM_ID+'/'+safeKey(code),buildAttemptPayload('started'));examStarted=true;setStudentBadge();document.getElementById('start-screen').style.display='none';document.getElementById('examLayout').classList.remove('locked');render();showToast('Ingreso habilitado para '+student.fullName);}catch(e){console.error(e);showStartMsg('No fue posible validar el intento en Firebase. Revisa permisos o conectividad.', 'err');}}
+
+function csvSafe(v){const s=String(v??'').replace(/"/g,'""');return `"${s}"`;}
+function toCSVRows(records){const headers=['examId','examLabel','studentCode','studentName','studentLastName','studentFullName','status','startedAt','completedAt','totalQuestions','correctAnswers','incorrectAnswers','gradeOver5'];const qHeaders=[];for(let i=1;i<=N;i++)qHeaders.push(`P${i}_seleccion`,`P${i}_respuesta`,`P${i}_correcta`,`P${i}_estado`);const allHeaders=headers.concat(qHeaders);const lines=[allHeaders.join(',')];records.forEach(rec=>{const row=headers.map(h=>csvSafe(rec[h]??''));const qMap=rec.responses||[];for(let i=0;i<N;i++){const r=qMap[i]||{};row.push(csvSafe(r.selectedLetter||''),csvSafe(r.selectedOption||''),csvSafe(r.correctOption||''),csvSafe(r.isCorrect===true?'Correcta':(r.isCorrect===false?'Incorrecta':'Sin responder')));}lines.push(row.join(','));});return lines.join('\n');}
+function downloadText(filename,text,type='text/csv;charset=utf-8;'){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
+async function downloadFirebaseCSV(){try{const data=await firebaseGet('/attempts/'+EXAM_ID);const records=data?Object.values(data):[];if(!records.length){showToast('No hay datos para exportar');return;}downloadText(EXAM_ID+'_resultados.csv',toCSVRows(records));}catch(e){console.error(e);showToast('No fue posible descargar el CSV');}}
+function downloadOwnCSV(){if(!student)return;downloadText(EXAM_ID+'_'+student.code+'.csv',toCSVRows([buildAttemptPayload(finalized?'completed':'in_progress')]));}
+
+document.addEventListener('keydown',e=>{if(document.getElementById('start-screen').style.display!=='none'){if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}else if(e.key==='Enter'){const el=getFocusable()[focusIdx];if(el){if(el.classList.contains('inp'))el.focus();else el.click();}e.preventDefault();}return;}if(e.key==='ArrowDown'){moveFocus(1);e.preventDefault();}else if(e.key==='ArrowUp'){moveFocus(-1);e.preventDefault();}else if(e.key==='Enter'||e.key===' '){const b=getFocusable()[focusIdx];if(b&&b.tagName==='BUTTON')b.click();e.preventDefault();}else if(e.key==='w')moveDrone(-1,0);else if(e.key==='s')moveDrone(1,0);else if(e.key==='a')moveDrone(0,-1);else if(e.key==='d')moveDrone(0,1);});
+let sCD=false,sCD2=false,gPr={btns:[]};(function gpLoop(){const gps=navigator.getGamepads?navigator.getGamepads():[];for(const gp of gps){if(!gp)continue;const aY=gp.axes[1]||0;if(!sCD){if(aY<-.5){moveFocus(-1);sCD=true;setTimeout(()=>sCD=false,280);}else if(aY>.5){moveFocus(1);sCD=true;setTimeout(()=>sCD=false,280);}}const rX=gp.axes[2]||0,rY=gp.axes[3]||0;if(!sCD2&&examStarted){if(rY<-.5){moveDrone(-1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rY>.5){moveDrone(1,0);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rX<-.5){moveDrone(0,-1);sCD2=true;setTimeout(()=>sCD2=false,320);}else if(rX>.5){moveDrone(0,1);sCD2=true;setTimeout(()=>sCD2=false,320);}}const wp=i=>gp.buttons[i]&&gp.buttons[i].pressed&&!(gPr.btns[i]&&gPr.btns[i].pressed);if(wp(0)||wp(4)){const b=getFocusable()[focusIdx];if(b){if(b.tagName==='BUTTON')b.click();else b.focus();}}if(examStarted&&wp(5))go(cur-1);if(examStarted&&wp(2))go(cur+1);gPr.btns=Array.from(gp.buttons).map(b=>({pressed:b.pressed}));}requestAnimationFrame(gpLoop);})();
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)document.getElementById('xr-btn').style.display='block';}).catch(()=>{});
+async function enterVR(){if(!navigator.xr){alert('WebXR no disponible. Abre en el navegador del Meta Quest 3.');return;}document.getElementById('vr-info').style.display='flex';await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']}).catch(()=>{document.getElementById('vr-info').style.display='none';});}
+
+initMatrix(); setTimeout(()=>{focusIdx=0;applyFocus();},150);
+</script>
+</body>
+</html>
